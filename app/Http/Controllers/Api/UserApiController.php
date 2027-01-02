@@ -9,12 +9,15 @@ use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Resources\PostResource;
 use App\Http\Resources\CommentResource;
-use Exception;
+use App\Actions\Fortify\PasswordValidationRules;
+use Illuminate\Auth\Events\Registered;
+use Throwable;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
 
 class UserApiController extends Controller
 {
+    use PasswordValidationRules;
     public function show($id)
     {
         return new UserResource(User::find($id));
@@ -26,7 +29,7 @@ class UserApiController extends Controller
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'min:6', 'confirmed'], //need to pass password_confirmation also in request
+            'password' => $this->passwordRules(),
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -41,11 +44,11 @@ class UserApiController extends Controller
         $user->email = $request->get('email');
         $user->password = Hash::make($request->get('password'));
         $user->save();
+        event(new Registered($user));
 
         $token = $user->createToken('app-token')->plainTextToken;
 
-        $user->token = $token;
-        $response = ['data' => new UserResource($user)];
+        $response = ['data' => (new UserResource($user))->resolve($request) + ['token' => $token]];
 
         return response($response, 201);
     }
@@ -53,8 +56,8 @@ class UserApiController extends Controller
     public function login(Request $request)
     {
         $rules = [
-            'email' => 'required',
-            'password' => 'required',
+            'email' => 'required|string|email|max:255',
+            'password' => 'required|string',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -71,8 +74,7 @@ class UserApiController extends Controller
 
         $token = $user->createToken('app-token')->plainTextToken;
 
-        $user->token = $token;
-        $response = ['data' => new UserResource($user)];
+        $response = ['data' => (new UserResource($user))->resolve($request) + ['token' => $token]];
 
         return response($response, 201);
     }
@@ -98,26 +100,19 @@ class UserApiController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         } else {
             try {
-                $mail = Password::sendResetLink($request->only('email'));
-                switch ($mail) {
-                    case Password::RESET_LINK_SENT:
-                        return response()->json(['errors' => 'Reset password link sent on your email id.'], 201);
-                    case Password::INVALID_USER:
-                        return response()->json(['errors' => 'We can\'t find a user with that email address.'], 404);
-                }
-            } catch (\Swift_TransportException $ex) {
-                return response()->json(['errors' => $ex->getMessage(), 500]);
-            } catch (Exception $ex) {
-                return response()->json(['errors' => $ex->getMessage(), 500]);
+                Password::sendResetLink($request->only('email'));
+            } catch (Throwable $ex) {
+                report($ex);
             }
+            return response()->json(['message' => 'If the account exists, a reset link will be sent.'], 202);
         }
     }
 
     public function updatePassword(Request $request)
     {
         $rules = [
-            'current_password' => ['required', 'min:6'],
-            'password' => ['required', 'min:6', 'confirmed'], //need to pass password_confirmation also in request
+            'current_password' => ['required', 'string'],
+            'password' => $this->passwordRules(),
         ];
 
         $validator = Validator::make($request->all(), $rules);

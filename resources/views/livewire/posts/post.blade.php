@@ -17,7 +17,8 @@
                 <div class="grid grid-flow-col">
                     @foreach ($post->images as $image)
                         <div class="px-6 py-4">
-                            <img src="{{ $image->url }}" alt="{{ $image->description }}" width="300" height="200">
+                            <img src="{{ $image->url }}" alt="{{ $image->description }}" width="300"
+                                height="200">
                         </div>
                     @endforeach
                 </div>
@@ -29,11 +30,11 @@
                     @endforeach
                 </div>
                 <div class="text-gray-700 text-base">
-                    {!! $post->content !!}
+                    {{ $post->content }}
                 </div>
                 <div class="flex">
                     @php
-                    $tags=$post->tags->pluck('id', 'title');
+                        $tags = $post->tags->pluck('id', 'title');
                     @endphp
                     @if (count($tags) > 0)
                         Tags:
@@ -46,7 +47,10 @@
                 @if ($post->comments->count())
                     <div class="text-base">
                         <p class="text-gray-900 pt-2 pb-4">{{ $post->comments->count() }}
-                        @if ($post->comments->count() > 1) Responses @else Response
+                            @if ($post->comments->count() > 1)
+                                Responses
+                            @else
+                                Response
                             @endif
                         </p>
                         <div class="bg-gray-100 overflow-hidden shadow-xl px-6 pt-4">

@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Categories;
 
 use App\Models\Category;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 class Categories extends Component
 {
@@ -13,11 +14,12 @@ class Categories extends Component
     public function render()
     {
         $this->categories = Category::all();
-        return view('livewire.categories.categories');
+        return view('livewire.categories.categories')->layout('layouts.app');
     }
 
     public function store()
     {
+        Gate::authorize('manage-taxonomy');
         $this->validate([
             'title' => 'required',
             'color' => 'required',
@@ -39,12 +41,14 @@ class Categories extends Component
 
     public function delete($id)
     {
-        Category::find($id)->delete();
+        Gate::authorize('manage-taxonomy');
+        Category::findOrFail($id)->delete();
         session()->flash('message', 'Category Deleted Successfully.');
     }
 
     public function edit($id)
     {
+        Gate::authorize('manage-taxonomy');
         $category = Category::findOrFail($id);
         $this->category_id = $id;
         $this->title = $category->title;

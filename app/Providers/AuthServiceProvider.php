@@ -25,6 +25,9 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        Gate::define('manage-taxonomy', fn ($user) => $user->user_type === 'admin');
+        Gate::define('manage-post', fn ($user, $post) =>
+            (string) $user->id === (string) $post->author_id
+        );
     }
 }

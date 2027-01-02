@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -35,7 +36,7 @@ class Tagposts extends Component
             'posts' => Tag::findOrFail($this->tid)->posts()->paginate(),
             'categories' => Category::all(),
             'tags' => Tag::all(),
-        ]);
+        ])->layout('layouts.app');
     }
 
     public function store()
@@ -43,15 +44,24 @@ class Tagposts extends Component
         $this->validate([
             'title' => 'required',
             'content' => 'required',
-            'category' => 'required',
+            'category' => 'required|integer|exists:categories,id',
+            'post_id' => 'nullable|integer',
+            'tagids' => 'array',
+            'tagids.*' => 'integer|exists:tags,id',
         ]);
 
-        $post = Post::updateOrCreate(['id' => $this->post_id], [
+        $post = new Post();
+        if ($this->post_id !== null && $this->post_id !== '') {
+            $post = Post::findOrFail($this->post_id);
+            Gate::authorize('manage-post', $post);
+        } else {
+            $post->author_id = Auth::id();
+        }
+        $post->fill([
             'title' => $this->title,
             'content' => $this->content,
             'category_id' => intVal($this->category),
-            'author_id' => Auth::user()->id,
-        ]);
+        ])->save();
 
         if (count($this->tagids) > 0) {
 
@@ -76,13 +86,16 @@ class Tagposts extends Component
 
     public function delete($id)
     {
-        Post::find($id)->delete();
+        $post = Post::findOrFail($id);
+        Gate::authorize('manage-post', $post);
+        $post->delete();
         session()->flash('message', 'Post Deleted Successfully.');
     }
 
     public function edit($id)
     {
         $post = Post::with('tags')->findOrFail($id);
+        Gate::authorize('manage-post', $post);
 
         $this->post_id = $id;
         $this->title = $post->title;
@@ -114,7 +127,7 @@ class Tagposts extends Component
         $this->title = '';
         $this->content = '';
         $this->category = null;
-        $this->tagids = null;
+        $this->tagids = [];
         $this->post_id = '';
     }
 }

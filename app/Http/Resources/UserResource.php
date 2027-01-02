@@ -18,9 +18,7 @@ class UserResource extends JsonResource
             'author_id' => $this->id,
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
-            'author_email' => $this->email,
             'avatar' => $this->profile_photo_path,
-            'token' => $this->token,
         ];
     }
 }

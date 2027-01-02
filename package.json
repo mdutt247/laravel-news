@@ -2,26 +2,21 @@
     "private": true,
     "scripts": {
         "dev": "npm run development",
-        "development": "cross-env NODE_ENV=development node_modules/webpack/bin/webpack.js --progress --config=node_modules/laravel-mix/setup/webpack.config.js",
-        "watch": "npm run development -- --watch",
-        "watch-poll": "npm run watch -- --watch-poll",
-        "hot": "cross-env NODE_ENV=development node_modules/webpack-dev-server/bin/webpack-dev-server.js --inline --hot --disable-host-check --config=node_modules/laravel-mix/setup/webpack.config.js",
+        "development": "npm run css && npm run js",
+        "css": "tailwindcss -i resources/css/app.css -o public/css/app.css",
+        "js": "esbuild resources/js/app.js --bundle --outfile=public/js/app.js",
+        "watch": "concurrently \"npm run css -- --watch\" \"npm run js -- --watch\"",
+        "watch-poll": "npm run watch",
+        "hot": "npm run watch",
         "prod": "npm run production",
-        "production": "cross-env NODE_ENV=production node_modules/webpack/bin/webpack.js --no-progress --config=node_modules/laravel-mix/setup/webpack.config.js"
+        "production": "npm run css -- --minify && npm run js -- --minify"
     },
     "devDependencies": {
-        "@tailwindcss/ui": "^0.7.2",
-        "axios": "^0.30",
-        "cross-env": "^7.0",
-        "laravel-mix": "^6.0.49",
+        "@tailwindcss/forms": "^0.5.10",
+        "axios": "^1.16.0",
+        "concurrently": "^9.2.1",
+        "esbuild": "^0.28.0",
         "lodash": "^4.17.23",
-        "postcss": "^8.5.26",
-        "postcss-import": "^14.0.1",
-        "resolve-url-loader": "^5.0.0",
-        "tailwindcss": "^3.4.10",
-        "vue-template-compiler": "^2.6.12"
-    },
-    "dependencies": {
-        "is-svg": "^4.4.0"
+        "tailwindcss": "^3.4.19"
     }
 }

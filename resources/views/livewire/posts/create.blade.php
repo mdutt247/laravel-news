@@ -18,14 +18,18 @@
                             <input type="text"
                                 class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                                 id="title" placeholder="Enter Title" wire:model="title">
-                            @error('title') <span class="text-red-500">{{ $message }}</span>@enderror
+                            @error('title')
+                                <span class="text-red-500">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="mb-4">
                             <label for="content" class="block text-gray-700 text-sm font-bold mb-2">Content:</label>
                             <textarea rows="10"
                                 class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                                 id="content" wire:model="content" placeholder="Enter Content"></textarea>
-                            @error('content') <span class="text-red-500">{{ $message }}</span>@enderror
+                            @error('content')
+                                <span class="text-red-500">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="mb-4">
                             <label for="category" class="block text-gray-700 text-sm font-bold mb-2">Category:</label>
@@ -36,12 +40,13 @@
                                     <option value="{{ $category->id }}">{{ $category->title }}</option>
                                 @endforeach
                             </select>
-                            @error('category') <span class="text-red-500">{{ $message }}</span>@enderror
+                            @error('category')
+                                <span class="text-red-500">{{ $message }}</span>
+                            @enderror
                         </div>
 
                         <div class="mb-4">
-                            <div x-data="{ isUploading: false, progress: 0 }"
-                                x-on:livewire-upload-start="isUploading = true"
+                            <div x-data="{ isUploading: false, progress: 0 }" x-on:livewire-upload-start="isUploading = true"
                                 x-on:livewire-upload-finish="isUploading = false"
                                 x-on:livewire-upload-error="isUploading = false"
                                 x-on:livewire-upload-progress="progress = $event.detail.progress">
@@ -57,7 +62,9 @@
                                 <input type="file" multiple name="photos" id="photos"
                                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                                     wire:model="photos">
-                                @error('photos') <span class="text-red-500">{{ $message }}</span>@enderror
+                                @error('photos')
+                                    <span class="text-red-500">{{ $message }}</span>
+                                @enderror
                             </div>
                         </div>
 

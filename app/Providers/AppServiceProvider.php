@@ -24,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //JsonResource::withoutWrapping();
+        \Illuminate\Support\Facades\URL::forceRootUrl(config('app.url'));
+        \Illuminate\Support\Facades\URL::forceScheme(parse_url(config('app.url'), PHP_URL_SCHEME));
+        \Livewire\Livewire::addPersistentMiddleware([
+            \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        ]);
     }
 }

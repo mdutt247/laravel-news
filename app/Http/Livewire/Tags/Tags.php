@@ -7,6 +7,7 @@ namespace App\Http\Livewire\Tags;
 
 use App\Models\Tag;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 class Tags extends Component
 {
@@ -16,11 +17,12 @@ class Tags extends Component
     public function render()
     {
         $this->tags = Tag::all();
-        return view('livewire.tags.tags');
+        return view('livewire.tags.tags')->layout('layouts.app');
     }
 
     public function store()
     {
+        Gate::authorize('manage-taxonomy');
         $this->validate([
             'title' => 'required',
         ]);
@@ -38,12 +40,14 @@ class Tags extends Component
 
     public function delete($id)
     {
-        Tag::find($id)->delete();
+        Gate::authorize('manage-taxonomy');
+        Tag::findOrFail($id)->delete();
         session()->flash('message', 'Tag Deleted Successfully.');
     }
 
     public function edit($id)
     {
+        Gate::authorize('manage-taxonomy');
         $tag = Tag::findOrFail($id);
         $this->tag_id = $id;
         $this->title = $tag->title;

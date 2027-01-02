@@ -46,15 +46,12 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
-    return view('dashboard');
-})->name('dashboard');
-
-Route::get('dashboard/categories', Categories::class)->name('categories');
-Route::get('dashboard/categories/{id}/posts', Categoryposts::class);
-
-Route::get('dashboard/posts', Posts::class)->name('posts');
-Route::get('dashboard/posts/{id}', p::class);
-
-Route::get('dashboard/tags', Tags::class)->name('tags');
-Route::get('dashboard/tags/{id}/posts', Tagposts::class);
+Route::middleware(['auth:sanctum', 'verified'])->group(function () {
+    Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard/categories', Categories::class)->name('categories');
+    Route::get('dashboard/categories/{id}/posts', Categoryposts::class);
+    Route::get('dashboard/posts', Posts::class)->name('posts');
+    Route::get('dashboard/posts/{id}', p::class);
+    Route::get('dashboard/tags', Tags::class)->name('tags');
+    Route::get('dashboard/tags/{id}/posts', Tagposts::class);
+});

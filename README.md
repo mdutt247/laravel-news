@@ -1,5 +1,11 @@
 # Laravel News API with Admin Panel
-Laravel 8 Admin Panel with API using Jetstream, Livewire, Sanctum, and Tailwind.
+Laravel 12 Admin Panel with API using Jetstream, Livewire, Sanctum, and Tailwind. Requires PHP 8.2 or later.
+
+For existing installations, run `php artisan migrate` to add Sanctum token expiration support.
+Set `APP_URL` to the public origin, configure mail delivery for email verification, and set
+`TRUSTED_PROXIES` to a comma-separated list of proxy addresses or CIDRs when needed.
+Verified users can edit and delete their own posts. Category and tag management requires
+`user_type=admin`. New passwords must contain 12 to 72 characters.
 
 1. `git clone https://github.com/mdutt247/laravel-news.git`
 2. `cd laravel-news`
@@ -7,9 +13,9 @@ Laravel 8 Admin Panel with API using Jetstream, Livewire, Sanctum, and Tailwind.
 4. `cp .env.example .env`
 5. `php artisan key:generate`
 6. Set your database credentials in `.env` file
-7. `php artisan migrate:fresh --seed`
+7. For a new local development database only, run `php artisan migrate --seed`
 8. `php artisan storage:link`
-9. `npm install && npm run dev`
+9. `npm ci && npm run dev`
 10. `php artisan serve`
 11. Visit `localhost:8000/login` in your browser
 12. Choose one `email` id from `users` table. Password is `password`.
